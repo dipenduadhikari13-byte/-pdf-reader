@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Reader</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Top toolbar -->
+  <div id="toolbar">
+    <div class="toolbar-group">
+      <button id="btn-open" title="Open PDF (Ctrl+O)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span>Open</span>
+      </button>
+    </div>
+
+    <div class="toolbar-separator"></div>
+
+    <div class="toolbar-group nav-group">
+      <button id="btn-prev" title="Previous Page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <span class="page-info">
+        <input type="number" id="page-input" min="1" value="1" />
+        <span>/ <span id="page-count">0</span></span>
+      </span>
+      <button id="btn-next" title="Next Page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="toolbar-separator"></div>
+
+    <div class="toolbar-group">
+      <button id="btn-zoom-out" title="Zoom Out (Ctrl+-)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+      <span id="zoom-level">100%</span>
+      <button id="btn-zoom-in" title="Zoom In (Ctrl++)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+      <button id="btn-fit-width" title="Fit Width">Fit</button>
+    </div>
+
+    <div class="toolbar-separator"></div>
+
+    <div class="toolbar-group">
+      <button id="btn-rotate-view" title="Rotate View 90° (temporary)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+        </svg>
+      </button>
+      <button id="btn-rotate-page" title="Rotate Page (persistent)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+        </svg>
+        <span style="font-size:9px">P</span>
+      </button>
+    </div>
+
+    <div class="toolbar-separator"></div>
+
+    <div class="toolbar-group annotation-tools">
+      <button id="btn-cursor" class="tool-btn active" title="Cursor (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51z"/>
+        </svg>
+      </button>
+      <button id="btn-pen" class="tool-btn" title="Pen Tool (P)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+          <path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>
+        </svg>
+      </button>
+      <button id="btn-highlight" class="tool-btn" title="Highlight Tool (H)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="8" width="18" height="8" rx="1" fill="rgba(255,255,0,0.3)"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+        </svg>
+      </button>
+      <input type="color" id="pen-color" value="#ff0000" title="Pen Color" />
+      <input type="color" id="highlight-color" value="#ffff00" title="Highlight Color" />
+      <select id="pen-width" title="Pen Width">
+        <option value="1">1px</option>
+        <option value="2" selected>2px</option>
+        <option value="3">3px</option>
+        <option value="5">5px</option>
+        <option value="8">8px</option>
+      </select>
+    </div>
+
+    <div class="toolbar-spacer"></div>
+
+    <div class="toolbar-group">
+      <span id="file-name" class="file-name"></span>
+    </div>
+  </div>
+
+  <!-- Main viewer area -->
+  <div id="viewer-container">
+    <!-- Sidebar thumbnail panel -->
+    <div id="sidebar" class="hidden">
+      <div id="thumbnail-list"></div>
+    </div>
+    
+    <!-- PDF page container with virtual scrolling -->
+    <div id="pdf-viewport">
+      <div id="pages-container"></div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="hidden">
+    <div class="spinner"></div>
+    <span id="loading-text">Loading PDF...</span>
+  </div>
+
+  <!-- Drop zone overlay -->
+  <div id="drop-zone" class="hidden">
+    <div class="drop-zone-content">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <p>Drop PDF file here</p>
+    </div>
+  </div>
+
+  <!-- Welcome screen -->
+  <div id="welcome-screen">
+    <div class="welcome-content">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <h2>PDF Reader</h2>
+      <p>Open a PDF file or drag and drop one here</p>
+      <button id="btn-welcome-open">Open PDF File</button>
+      <p class="shortcut-hint">Ctrl+O to open &bull; Drag & drop supported</p>
+    </div>
+  </div>
+
+  <!-- Hidden file input -->
+  <input type="file" id="file-input" accept=".pdf,application/pdf" style="display:none" />
+
+  <!-- PDF.js (sets globalThis.pdfjsLib) -->
+  <script src="js/pdfjs/pdf.min.mjs"></script>
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>

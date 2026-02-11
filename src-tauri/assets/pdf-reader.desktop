@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=PDF Reader
+Comment=Fast, lightweight PDF reader
+Exec=pdf-reader %f
+Icon=pdf-reader
+Terminal=false
+Type=Application
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupNotify=true

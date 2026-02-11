@@ -1,0 +1,27 @@
+# Rust build output
+target/
+
+# Node
+node_modules/
+
+# Vendored PDF.js (downloaded by build.sh)
+dist/js/pdfjs/
+
+# Tauri generated/platform files
+src-tauri/WixTools/
+src-tauri/gen/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.deb
+*.rpm
+*.AppImage
