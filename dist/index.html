@@ -158,8 +158,11 @@
   <!-- Hidden file input -->
   <input type="file" id="file-input" accept=".pdf,application/pdf" style="display:none" />
 
-  <!-- PDF.js (sets globalThis.pdfjsLib) -->
-  <script src="js/pdfjs/pdf.min.mjs"></script>
+  <!-- PDF.js — load as ES module and expose as global -->
+  <script type="module">
+    import * as pdfjsLib from './js/pdfjs/pdf.min.mjs';
+    globalThis.pdfjsLib = pdfjsLib;
+  </script>
   <script src="js/app.js" type="module"></script>
 </body>
 </html>
